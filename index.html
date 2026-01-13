@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MBTI 职业性格深度测评 - 完整版</title>
+    <style>
+        :root { --primary: #4f46e5; --bg: #f8fafc; --text: #1e293b; --secondary: #6366f1; }
+        body { font-family: -apple-system, system-ui, sans-serif; background: var(--bg); color: var(--text); padding: 20px; line-height: 1.6; }
+        .container { max-width: 800px; margin: 0 auto; background: white; padding: 40px; border-radius: 24px; box-shadow: 0 10px 30px rgba(0,0,0,0.08); }
+        .header { text-align: center; margin-bottom: 30px; }
+        .config-zone { display: flex; justify-content: center; gap: 15px; margin-bottom: 30px; padding: 20px; background: #f1f5f9; border-radius: 16px; }
+        .mode-btn { padding: 12px 24px; border: 2px solid var(--primary); background: white; color: var(--primary); border-radius: 10px; cursor: pointer; font-weight: bold; transition: 0.3s; }
+        .mode-btn.active { background: var(--primary); color: white; }
+        .q-card { margin-bottom: 25px; padding: 20px; border-radius: 12px; border: 1px solid #edf2f7; }
+        .q-text { font-size: 1.1em; font-weight: 600; color: #334155; margin-bottom: 15px; display: block; }
+        .options { display: flex; justify-content: space-between; align-items: center; max-width: 500px; margin: 0 auto; }
+        .label-hint { font-size: 0.8em; color: #94a3b8; width: 60px; text-align: center; }
+        input[type="radio"] { width: 22px; height: 22px; cursor: pointer; accent-color: var(--primary); }
+        button#submit-btn { width: 100%; padding: 20px; background: var(--primary); color: white; border: none; border-radius: 12px; font-size: 1.2em; font-weight: bold; cursor: pointer; margin-top: 30px; transition: 0.3s; }
+        button#submit-btn:hover { background: #4338ca; transform: translateY(-2px); }
+        #result { display: none; margin-top: 40px; border-top: 4px solid var(--primary); padding-top: 30px; animation: fadeIn 0.6s ease-out; }
+        .type-header { text-align: center; margin-bottom: 30px; }
+        .type-code { font-size: 64px; color: var(--primary); font-weight: 800; margin: 0; letter-spacing: 4px; }
+        .type-name { font-size: 28px; color: #475569; margin-top: 5px; }
+        .desc-section { background: #fdfdff; padding: 25px; border-radius: 16px; margin-bottom: 20px; border: 1px solid #eef2ff; }
+        .desc-title { font-weight: bold; color: var(--primary); font-size: 1.1em; margin-bottom: 10px; display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header">
+        <h1>MBTI 职业性格深度测评</h1>
+        <p>探索真实的自我，发现潜在的职业天赋</p>
+    </div>
+
+    <div class="config-zone">
+        <button class="mode-btn active" onclick="switchMode(24, this)">24题 快速版</button>
+        <button class="mode-btn" onclick="switchMode(48, this)">48题 专业版</button>
+    </div>
+
+    <div id="quiz-list"></div>
+    <button id="submit-btn" onclick="calculate()">获取我的测评报告</button>
+
+    <div id="result">
+        <div class="type-header">
+            <h2 id="type-code" class="type-code"></h2>
+            <div id="type-name" class="type-name"></div>
+        </div>
+        <div class="desc-section">
+            <span class="desc-title">💡 性格画像</span>
+            <p id="desc-portrait"></p>
+        </div>
+        <div class="desc-section">
+            <span class="desc-title">🚀 核心优势</span>
+            <p id="desc-strength"></p>
+        </div>
+        <div class="desc-section">
+            <span class="desc-title">🎯 发展建议</span>
+            <p id="desc-advice"></p>
+        </div>
+        <button onclick="window.print()" style="background:#94a3b8; padding: 10px; font-size: 14px;">打印/保存报告</button>
+    </div>
+</div>
+
+<script>
+    const data = {
+        questions: [
+            { text: "在社交场合中，你通常是充满活力并主动结识新朋友？", dim: "EI", dir: 1 },
+            { text: "你更看重眼前的现实和具体的数据，而非未来的愿景？", dim: "SN", dir: 1 },
+            { text: "在做重要决定时，你习惯排除情感干扰，纯粹按逻辑办事？", dim: "TF", dir: 1 },
+            { text: "你喜欢生活井井有条，经常制定日程表并严格执行？", dim: "JP", dir: 1 },
+            { text: "你更享受独自思考的时光，社交往往让你感到精力损耗？", dim: "EI", dir: -1 },
+            { text: "你常被形容为一个富有想象力、喜欢打破常规的人？", dim: "SN", dir: -1 },
+            { text: "你非常在意他人的感受，愿意为了和谐而做出退让？", dim: "TF", dir: -1 },
+            { text: "你觉得随性而为的生活比按计划行事更有意义？", dim: "JP", dir: -1 },
+            { text: "在团队中，你更喜欢直接表达观点而非委婉试探？", dim: "EI", dir: 1 },
+            { text: "你更信任亲身经历的经验，不轻易相信未经验证的理论？", dim: "SN", dir: 1 },
+            { text: "你认为公平公正比仁慈体恤在职场中更重要？", dim: "TF", dir: 1 },
+            { text: "你会因为事情未在预期时间内完成而感到焦虑？", dim: "JP", dir: 1 }
+        ],
+        interpretations: {
+            "INTJ": { name: "建筑师", portrait: "理智且独立，拥有极强的战略眼光，喜欢从宏观角度系统地解决问题。", strength: "极强的逻辑推演、独立思考能力和长远规划意识。", advice: "尝试接受情感的非理性，多与他人建立情感纽带，避免显得过于孤傲。" },
+            "INTP": { name: "逻辑学家", portrait: "思维敏捷，对知识有无穷渴望，喜欢挖掘事物背后的逻辑架构。", strength: "卓越的分析能力、客观性以及对复杂问题的原创性见解。", advice: "注意将想法付诸行动，避免陷入永无止境的逻辑死循环。" },
+            "ENTJ": { name: "指挥官", portrait: "天生的领导者，果断、自信，能迅速发现效率低下的环节并重组流程。", strength: "强大的战略意志、执行力和组织领导才能。", advice: "多听取他人的细节建议，在追求效率的同时给予同事更多人文关怀。" },
+            "ENTP": { name: "辩论家", portrait: "机智、勇敢且好奇心重，喜欢挑战现状，在脑力碰撞中获得快感。", strength: "思维极其开阔，擅长在危机中寻找新出路，适应力极强。", advice: "学会专注，尽量把开始的每一个项目都执行到底，而非不断开启新项目。" },
+            "INFJ": { name: "提倡者", portrait: "理想主义且富有原则，拥有极强的直觉和同理心，致力于寻找生活的意义。", strength: "深邃的洞察力、利他主义倾向以及极强的感染力。", advice: "不要过度背负他人的情绪负担，学会为自己留出精神空间。" },
+            "INFP": { name: "调解者", portrait: "温柔、理想化且高度敏感，内心世界极其丰富，追求个人价值观的绝对忠诚。", strength: "卓越的创造力、对他人的深度理解以及坚定的内在信念。", advice: "在面对残酷现实时要变得更坚强，学会更务实地处理生活琐事。" },
+            "ENFJ": { name: "主人公", portrait: "富有魅力、充满热情，是天然的演说家，极具感召力且关怀社会细节。", strength: "卓越的人际协作能力，能激发团队潜能，擅长凝聚人心。", advice: "不要过度为了迎合他人而忽略自己的需求，学会拒绝不合理的要求。" },
+            "ENFP": { name: "竞选者", portrait: "自由、热情、充满想象力，总能看到生活中美好且充满希望的一面。", strength: "极强的社交天赋、创新思维以及发现机遇的能力。", advice: "加强细节处理能力和时间管理，避免因兴趣转移而半途而废。" },
+            "ISTJ": { name: "物流师", portrait: "务实、守时且极其可靠，尊重规则和事实，是社会的稳定支柱。", strength: "严谨、高度负责、执行力极强，对承诺的事必有交代。", advice: "尝试接受新方法和新观念，避免在变化的时代里显得过于僵化。" },
+            "ISFJ": { name: "守卫者", portrait: "谦逊、低调且极其细心，致力于守护秩序和照顾他人，是最好的幕后英雄。", strength: "极强的观察力、耐心以及对他人的实际照顾。", advice: "大方地展现自己的功劳，不要让别人总是理所当然地接受你的奉献。" },
+            "ESTJ": { name: "总经理", portrait: "讲求实效、注重秩序，擅长制定规则并监督他人执行，是优秀的管理者。", strength: "强大的组织力、决策果断以及极高的效率。", advice: "学会灵活变通，理解并不是所有人都能像你一样精确和高效。" },
+            "ESFJ": { name: "执政官", portrait: "极其合群、受人欢迎，乐于在团队中服务，非常在意他人的评价和认可。", strength: "出色的协调能力、对群体需求的敏感以及极强的行动力。", advice: "学会独立做决策，不要让别人的评价完全左右你的情绪。" },
+            "ISTP": { name: "鉴赏家", portrait: "冷静、大胆且独立，喜欢通过实践探索世界，擅长使用工具和解决突发状况。", strength: "手眼协调能力强、解决问题的冷静直觉和极高的灵活度。", advice: "多分享内心的想法，避免在人际交往中显得过于“失踪”或冷漠。" },
+            "ISFP": { name: "探险家", portrait: "感性且艺术，喜欢享受当下的美感，不愿被社会规则束缚，随性自在。", strength: "敏锐的审美观、对当下的觉知以及极强的包容心。", advice: "制定长远的目标，不要因为沉溺于当下的愉悦而忽略了未来的风险。" },
+            "ESTP": { name: "企业家", portrait: "充满活力、喜欢冒险，总是在行动中思考，擅长处理复杂的现场危机。", strength: "极强的现实感知力、说服力以及在压力下行动的勇气。", advice: "三思而后行，尤其是在涉及复杂逻辑或长远后果的决策上。" },
+            "ESFP": { name: "表演者", portrait: "活在当下，热衷于分享快乐，是生活的中心，极具表现欲望。", strength: "出众的审美、优秀的沟通技巧以及给环境带来活力的能力。", advice: "学会规划财务和时间，不要为了眼前的享乐而牺牲长期的稳定。" }
+        }
+    };
+
+    let currentMode = 24;
+
+    function renderQuiz() {
+        const list = document.getElementById('quiz-list');
+        list.innerHTML = '';
+        const count = currentMode;
+        
+        for(let i=0; i < count; i++) {
+            const qIndex = i % data.questions.length;
+            const q = data.questions[qIndex];
+            const div = document.createElement('div');
+            div.className = 'q-card';
+            div.innerHTML = `
+                <span class="q-text">${i + 1}. ${q.text}</span>
+                <div class="options">
+                    <span class="label-hint">不同意</span>
+                    <input type="radio" name="q${i}" value="1">
+                    <input type="radio" name="q${i}" value="2">
+                    <input type="radio" name="q${i}" value="3" checked>
+                    <input type="radio" name="q${i}" value="4">
+                    <input type="radio" name="q${i}" value="5">
+                    <span class="label-hint">同意</span>
+                </div>
+            `;
+            list.appendChild(div);
+        }
+    }
+
+    function switchMode(num, btn) {
+        currentMode = num;
+        document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        renderQuiz();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function calculate() {
+        let scores = { EI: 0, SN: 0, TF: 0, JP: 0 };
+        for(let i=0; i < currentMode; i++) {
+            const q = data.questions[i % data.questions.length];
+            const val = parseInt(document.querySelector(`input[name="q${i}"]:checked`).value);
+            scores[q.dim] += (val - 3) * q.dir;
+        }
+
+        const type = (scores.EI >= 0 ? "E" : "I") + (scores.SN >= 0 ? "S" : "N") + (scores.TF >= 0 ? "T" : "F") + (scores.JP >= 0 ? "J" : "P");
+        const info = data.interpretations[type];
+
+        document.getElementById('type-code').innerText = type;
+        document.getElementById('type-name').innerText = "「" + info.name + "」";
+        document.getElementById('desc-portrait').innerText = info.portrait;
+        document.getElementById('desc-strength').innerText = info.strength;
+        document.getElementById('desc-advice').innerText = info.advice;
+
+        document.getElementById('result').style.display = "block";
+        window.scrollTo({ top: document.getElementById('result').offsetTop - 50, behavior: 'smooth' });
+    }
+
+    renderQuiz();
+</script>
+</body>
+</html>
