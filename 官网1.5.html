@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PlexPDF - The Fast, Secure, and All-in-One PDF Editor for Windows</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        /* --- 全局样式与高级商务配色 --- */
+        :root {
+            --plex-red: #E63946; /* PlexPDF 品牌红 */
+            --plex-red-hover: #D62835;
+            --premium-dark: #0F172A; /* 高级深蓝灰（头部和页脚） */
+            --premium-darker: #0B1120;
+            --text-light: #F8FAFC; /* 暗背景上的文字 */
+            --text-gray: #94A3B8; /* 暗背景上的次要文字 */
+            --text-dark: #1E293B; /* 亮背景上的深色文字 */
+            --text-dark-muted: #475569; /* 亮背景上的次要文字 */
+            --bg-offwhite: #F8FAFC; /* 柔和的灰白背景 */
+            --bg-white: #FFFFFF;
+            --border-color: #E2E8F0;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            color: var(--text-dark);
+            line-height: 1.6;
+            background-color: var(--bg-offwhite);
+        }
+
+        a {
+            text-decoration: none;
+            color: inherit;
+        }
+
+        /* --- 导航栏 --- */
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 5%;
+            background-color: var(--premium-dark);
+            color: var(--text-light);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .logo {
+            font-size: 28px;
+            font-weight: 800;
+            font-style: italic;
+        }
+        .logo .plex { color: var(--plex-red); }
+        .logo .pdf { color: #FFFFFF; }
+
+        .nav-links {
+            display: flex;
+            gap: 35px;
+            font-weight: 500;
+            font-size: 0.95rem;
+        }
+        
+        .nav-links a { transition: color 0.3s; }
+        .nav-links a:hover { color: var(--plex-red); }
+
+        .nav-actions {
+            display: flex;
+            align-items: center;
+        }
+
+        .cta-btn {
+            background-color: var(--plex-red);
+            color: var(--text-light);
+            padding: 10px 24px;
+            border-radius: 6px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            border: none;
+            cursor: pointer;
+            box-shadow: 0 4px 14px rgba(230, 57, 70, 0.3);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        .cta-btn:hover { 
+            background-color: var(--plex-red-hover); 
+            transform: translateY(-1px);
+            box-shadow: 0 6px 20px rgba(230, 57, 70, 0.4);
+        }
+
+        /* --- 首屏区域 --- */
+        .hero {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 100px 5% 120px;
+            background-color: var(--premium-dark);
+            color: var(--text-light);
+            gap: 40px;
+        }
+
+        .hero-content {
+            flex: 1;
+            max-width: 600px;
+        }
+
+        .hero h1 {
+            font-size: 3.8rem;
+            line-height: 1.15;
+            margin-bottom: 24px;
+            letter-spacing: -0.02em;
+        }
+
+        .hero p {
+            font-size: 1.25rem;
+            color: var(--text-gray);
+            margin-bottom: 40px;
+        }
+
+        .trust-text {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 15px;
+            font-size: 0.9rem;
+            color: var(--text-gray);
+        }
+
+        .hero-image {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+        }
+
+        .hero-image img {
+            width: 100%;
+            max-width: 650px;
+            height: auto;
+            border-radius: 12px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        /* --- 核心功能区 --- */
+        .section-title {
+            text-align: center;
+            font-size: 2.5rem;
+            margin: 100px 0 20px;
+            color: var(--text-dark);
+            letter-spacing: -0.02em;
+        }
+
+        .section-subtitle {
+            text-align: center;
+            font-size: 1.2rem;
+            color: var(--text-dark-muted);
+            margin-bottom: 60px;
+        }
+
+        .feature-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 80px 5%;
+            gap: 80px;
+            background-color: var(--bg-white);
+        }
+
+        .feature-row.reverse {
+            flex-direction: row-reverse;
+            background-color: var(--bg-offwhite);
+        }
+
+        .feature-text { flex: 1; }
+        .feature-text h2 { font-size: 2rem; margin-bottom: 16px; color: var(--text-dark); }
+        .feature-text p { font-size: 1.1rem; color: var(--text-dark-muted); }
+
+        .feature-visual {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+        }
+        .feature-visual img {
+            width: 100%;
+            max-width: 500px;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+            border: 1px solid var(--border-color);
+        }
+
+        /* --- 定价区 --- */
+        .pricing-section {
+            padding: 100px 5%;
+            background-color: var(--bg-white);
+        }
+        .pricing-cards {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        .pricing-card {
+            flex: 1;
+            padding: 40px;
+            background: var(--bg-offwhite);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            text-align: left;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        .pricing-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.05);
+        }
+        .pricing-card.popular {
+            border: 2px solid var(--plex-red);
+            position: relative;
+            background: var(--bg-white);
+        }
+        .popular-badge {
+            position: absolute;
+            top: -12px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--plex-red);
+            color: white;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+        .pricing-card h3 { font-size: 1.5rem; margin-bottom: 10px; }
+        .pricing-card .price { font-size: 2.5rem; font-weight: 800; margin-bottom: 20px; color: var(--text-dark); }
+        .pricing-card .price span { font-size: 1rem; color: var(--text-dark-muted); font-weight: 400; }
+        .pricing-card ul { list-style: none; margin-bottom: 30px; }
+        .pricing-card ul li { margin-bottom: 12px; color: var(--text-dark-muted); display: flex; align-items: center; gap: 10px; }
+        .pricing-card ul li::before { content: "✓"; color: var(--plex-red); font-weight: bold; }
+        
+        .btn-outline {
+            display: block;
+            text-align: center;
+            padding: 12px;
+            border: 1px solid var(--text-dark);
+            border-radius: 6px;
+            font-weight: 600;
+            color: var(--text-dark);
+            transition: all 0.3s;
+        }
+        .btn-outline:hover { background: var(--text-dark); color: white; }
+
+        /* --- 用户案例区 (新增) --- */
+        .testimonial-section {
+            padding: 100px 5%;
+            background-color: var(--premium-dark);
+            color: var(--text-light);
+            text-align: center;
+        }
+        .testimonial-card {
+            background-color: var(--premium-darker);
+            border: 1px solid rgba(255,255,255,0.1);
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 60px 50px;
+            border-radius: 16px;
+            position: relative;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        }
+        .quote-mark {
+            font-size: 5rem;
+            color: rgba(230, 57, 70, 0.2); /* 品牌红的半透明色作为引号背景 */
+            position: absolute;
+            top: 20px;
+            left: 30px;
+            line-height: 1;
+            font-family: serif;
+        }
+        .testimonial-quote {
+            font-size: 1.35rem;
+            line-height: 1.8;
+            font-style: italic;
+            margin-bottom: 30px;
+            position: relative;
+            z-index: 1;
+        }
+        .testimonial-author {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 40px;
+        }
+        .testimonial-author img {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid var(--plex-red);
+        }
+        .author-info { text-align: left; }
+        .author-info h4 { margin: 0; font-size: 1.1rem; color: var(--text-light); }
+        .author-info p { margin: 0; font-size: 0.9rem; color: var(--text-gray); }
+
+        /* --- 支持区 --- */
+        .support-section {
+            padding: 100px 5%;
+            background-color: var(--bg-offwhite);
+            text-align: center;
+        }
+        .support-grid {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            max-width: 1000px;
+            margin: 40px auto 0;
+        }
+        .support-card {
+            background: var(--bg-white);
+            padding: 30px;
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+            flex: 1;
+        }
+        .support-card h3 { margin: 15px 0; font-size: 1.2rem; }
+
+        /* --- 页脚 --- */
+        footer {
+            background-color: var(--premium-darker);
+            color: var(--text-gray);
+            text-align: center;
+            padding: 60px 20px 40px;
+            border-top: 1px solid rgba(255,255,255,0.05);
+        }
+        .footer-logo { font-size: 24px; font-weight: 800; font-style: italic; margin-bottom: 20px; }
+        .footer-logo .plex { color: var(--plex-red); }
+        .footer-logo .pdf { color: #FFF; }
+
+        /* --- 响应式适配 --- */
+        @media (max-width: 768px) {
+            .nav-links { display: none; }
+            .hero { flex-direction: column; text-align: center; padding: 60px 5%; }
+            .hero h1 { font-size: 2.8rem; }
+            .feature-row, .feature-row.reverse, .pricing-cards, .support-grid { flex-direction: column; text-align: center; gap: 40px; }
+            .testimonial-card { padding: 40px 20px; }
+            .testimonial-quote { font-size: 1.1rem; }
+            .trust-text { justify-content: center; }
+        }
+    </style>
+</head>
+<body>
+
+    <nav>
+        <div class="logo">
+            <span class="plex">Plex</span><span class="pdf">PDF</span>
+        </div>
+        <div class="nav-links">
+            <a href="#features">Features</a>
+            <a href="#pricing">Pricing</a>
+            <a href="#stories">Customer Stories</a>
+            <a href="#support">Support</a>
+        </div>
+        <div class="nav-actions">
+            <button class="cta-btn">Free Download</button>
+        </div>
+    </nav>
+
+    <header class="hero">
+        <div class="hero-content">
+            <h1>The Fast, Secure, and All-in-One PDF Editor.</h1>
+            <p>Read, edit, annotate, convert, and secure your PDFs. The smartest alternative to expensive PDF software, built for modern professionals.</p>
+            <button class="cta-btn" style="font-size: 1.2rem; padding: 15px 36px;">
+                <svg width="20" height="20" viewBox="0 0 88 88" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M0 12.402L35.687 7.464V41.764H0V12.402ZM35.687 47.731V81.716L0 76.549V47.731H35.687ZM40.916 6.649L87.315 0V41.764H40.916V6.649ZM87.315 47.731V88L40.916 81.168V47.731H87.315Z" fill="currentColor"/>
+                </svg>
+                Download for Windows
+            </button>
+            <span class="trust-text">
+                ✓ No credit card required. Fully supports Windows 10 & Windows 11.
+            </span>
+        </div>
+        <div class="hero-image">
+            <img src="https://placehold.co/800x550/1E293B/94A3B8?text=PlexPDF+Windows+UI" alt="PlexPDF Windows Interface">
+        </div>
+    </header>
+
+    <div id="features">
+        <h2 class="section-title">Everything you need, nothing you don't.</h2>
+        <p class="section-subtitle">Powerful tools designed for your daily workflow.</p>
+
+        <section class="feature-row">
+            <div class="feature-text">
+                <h2>Edit PDFs Like a Word Document.</h2>
+                <p>Add or modify text, insert images, and highlight important points. Leave annotations and comments to collaborate effortlessly without losing your original formatting.</p>
+            </div>
+            <div class="feature-visual">
+                <img src="https://placehold.co/600x450/F8FAFC/94A3B8?text=Edit+%26+Annotate+Tools" alt="Edit PDF mockup">
+            </div>
+        </section>
+
+        <section class="feature-row reverse">
+            <div class="feature-text">
+                <h2>Organize Your Pages Your Way.</h2>
+                <p>Merge, split, or extract pages in seconds. Crop, rotate, or delete blank pages to keep your documents perfectly organized. Add page numbers for a professional touch.</p>
+            </div>
+            <div class="feature-visual">
+                <img src="https://placehold.co/600x450/FFFFFF/94A3B8?text=Page+Management+UI" alt="Organize PDF Pages">
+            </div>
+        </section>
+    </div>
+
+    <section id="pricing" class="pricing-section">
+        <h2 class="section-title" style="margin-top: 0;">Simple, transparent pricing</h2>
+        <p class="section-subtitle">Get all premium features without the hefty subscription fees.</p>
+        
+        <div class="pricing-cards">
+            <div class="pricing-card">
+                <h3>Free</h3>
+                <div class="price">$0<span>/forever</span></div>
+                <ul>
+                    <li>Read & View PDFs</li>
+                    <li>Basic Annotations</li>
+                    <li>Convert up to 3 files/day</li>
+                </ul>
+                <a href="#" class="btn-outline">Download Free</a>
+            </div>
+            <div class="pricing-card popular">
+                <div class="popular-badge">Most Popular</div>
+                <h3>Pro</h3>
+                <div class="price">$39<span>/year</span></div>
+                <ul>
+                    <li>Full Text & Image Editing</li>
+                    <li>Advanced PDF to Word/PPT</li>
+                    <li>Unlimited Document Conversions</li>
+                    <li>Digital Signatures Support</li>
+                </ul>
+                <a href="#" class="cta-btn" style="display: flex; width: 100%;">Get Pro Now</a>
+            </div>
+        </div>
+    </section>
+
+    <section id="stories" class="testimonial-section">
+        <h2 class="section-title" style="color: white; margin-top: 0;">Loved by Data Professionals</h2>
+        
+        <div class="testimonial-card">
+            <div class="quote-mark">"</div>
+            <p class="testimonial-quote">
+                "As a Market Analyst, I deal with locked PDF industry reports daily. PlexPDF's conversion engine is an absolute game-changer. It flawlessly converts 100-page scanned PDFs into highly editable <strong>Word documents</strong> and fully formatted <strong>PowerPoint slides</strong> without messing up the original layout or tables. It literally saves me hours of retyping and formatting every single week."
+            </p>
+            
+            <div class="testimonial-author">
+                <img src="https://placehold.co/150x150/334155/E63946?text=SJ" alt="Sarah Jenkins Avatar">
+                <div class="author-info">
+                    <h4>Sarah Jenkins</h4>
+                    <p>Senior Market Analyst</p>
+                </div>
+            </div>
+
+            <button class="cta-btn" style="font-size: 1.1rem; padding: 12px 32px; background-color: var(--bg-white); color: var(--premium-dark);">
+                <svg width="18" height="18" viewBox="0 0 88 88" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M0 12.402L35.687 7.464V41.764H0V12.402ZM35.687 47.731V81.716L0 76.549V47.731H35.687ZM40.916 6.649L87.315 0V41.764H40.916V6.649ZM87.315 47.731V88L40.916 81.168V47.731H87.315Z" fill="currentColor"/>
+                </svg>
+                Download for Windows
+            </button>
+            <p style="font-size: 0.85rem; color: var(--text-gray); margin-top: 12px;">Supports Windows 10 & 11</p>
+        </div>
+    </section>
+
+    <section id="support" class="support-section">
+        <h2 class="section-title" style="margin-top: 0;">We're here to help</h2>
+        <div class="support-grid">
+            <div class="support-card">
+                <div style="font-size: 2rem;">📚</div>
+                <h3>Knowledge Base</h3>
+                <p style="color: var(--text-dark-muted); font-size: 0.95rem;">Read guides and tutorials on how to master PlexPDF.</p>
+            </div>
+            <div class="support-card">
+                <div style="font-size: 2rem;">💬</div>
+                <h3>Contact Support</h3>
+                <p style="color: var(--text-dark-muted); font-size: 0.95rem;">Create a ticket and our team will get back to you within 24 hours.</p>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <div class="footer-logo">
+            <span class="plex">Plex</span><span class="pdf">PDF</span>
+        </div>
+        <p>&copy; 2026 PlexPDF Technologies. All rights reserved.</p>
+        <p style="margin-top: 15px; font-size: 0.9rem;">
+            <a href="#" style="margin: 0 10px; transition: color 0.3s;">Privacy Policy</a> | 
+            <a href="#" style="margin: 0 10px; transition: color 0.3s;">Terms of Service</a>
+        </p>
+    </footer>
+
+</body>
+</html>
